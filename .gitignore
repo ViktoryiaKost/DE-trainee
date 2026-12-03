@@ -1,0 +1,30 @@
+# Local environments and credentials
+.venv/
+venv/
+.env
+.env.*
+!.env.example
+
+# Python bytecode and tool caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Generated reports
+/python-practice/output/
+
+# Airflow runtime files and generated data
+logs/
+/airflow-practice/config/airflow.cfg
+/airflow-practice/data/raw/*
+/airflow-practice/data/processed/*
+/airflow-practice/data/reports/*
+!/airflow-practice/data/raw/.gitkeep
+!/airflow-practice/data/processed/.gitkeep
+!/airflow-practice/data/reports/.gitkeep
+
+# Local editor and macOS files
+.idea/
+.DS_Store

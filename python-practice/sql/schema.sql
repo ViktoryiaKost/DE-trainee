@@ -9,7 +9,20 @@ CREATE TABLE IF NOT EXISTS students (
     birthday    DATE NOT NULL,
     sex         CHAR(1) NOT NULL
                 CHECK (sex IN ('M', 'F')),
-    room        INTEGER NOT NULL
+    room_id      INTEGER NOT NULL
                 REFERENCES rooms (id)
 
 );
+
+DO $$
+BEGIN
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = current_schema()
+          AND table_name = 'students'
+          AND column_name = 'room'
+    ) THEN
+        ALTER TABLE students RENAME COLUMN room TO room_id;
+    END IF;
+END $$;

@@ -2,13 +2,10 @@ import json
 from datetime import datetime
 from pathlib import Path
 
-import psycopg
+from src.database import BaseRepository
 
 
-class DataLoader:
-    def __init__(self, connection: psycopg.Connection):
-        self._connection = connection
-
+class DataLoader(BaseRepository):
     @staticmethod
     def _read_json(file_path: Path) -> list[dict]:
         with file_path.open("r", encoding="utf-8") as file:
@@ -30,8 +27,7 @@ class DataLoader:
             SET name = EXCLUDED.name
         """
 
-        with self._connection.cursor() as cursor:
-            cursor.executemany(query, rows)
+        self._execute_many(query, rows)
 
         return len(rows)
 
@@ -49,16 +45,15 @@ class DataLoader:
         ]
 
         query = """
-            INSERT INTO students (id, name, birthday, sex, room)
+            INSERT INTO students (id, name, birthday, sex, room_id)
             VALUES (%s, %s, %s, %s, %s)
             ON CONFLICT (id) DO UPDATE
             SET name = EXCLUDED.name,
                 birthday = EXCLUDED.birthday,
                 sex = EXCLUDED.sex,
-                room = EXCLUDED.room
+                room_id = EXCLUDED.room_id
         """
 
-        with self._connection.cursor() as cursor:
-            cursor.executemany(query, rows)
+        self._execute_many(query, rows)
 
         return len(rows)
