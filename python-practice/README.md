@@ -18,17 +18,21 @@ python3 -m venv .venv
 Next launches: `./run.sh`. Use `--format xml` for XML.
 Menu: `1` load data, `2–5` reports, `0` exit. Results: `output/`.
 
+The loader maps the input JSON field `room` to `students.room_id`.
+On startup, `run.sh` also renames an existing `students.room` column to `room_id`,
+preserving its data.
+
 ## Index
 
 `sql/indexes.sql` is applied automatically by `run.sh`:
 
 ```sql
 CREATE INDEX IF NOT EXISTS idx_students_room
-    ON students (room);
+    ON students (room_id);
 ```
 
-The index targets `students.room`, the join key used by the reports.
-Alternatives to evaluate separately include `(room, birthday)`, `(room, sex)`,
+The index targets `students.room_id`, the join key used by the reports.
+Alternatives to evaluate separately include `(room_id, birthday)`, `(room_id, sex)`,
 and a covering index with the report columns.
 
 Recorded local measurements:
