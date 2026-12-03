@@ -7,7 +7,6 @@ Python runs locally in `.venv`; PostgreSQL 16 runs in Docker.
 Requires Python 3.9+ and Docker Compose. From `python-practice`, with Docker running:
 
 Create `.env` with `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD`.
-Put `students.json` and `rooms.json` in `data/`.
 
 ```bash
 python3 -m venv .venv
@@ -17,6 +16,20 @@ python3 -m venv .venv
 
 Next launches: `./run.sh`. Use `--format xml` for XML.
 Menu: `1` load data, `2–5` reports, `0` exit. Results: `output/`.
+
+Select `1` to enter paths to the rooms and students JSON files interactively.
+Missing files prompt you to try again. Press Ctrl+C to exit.
+You can choose different files each time you select `1`.
+Reports (`2–5`) use the data already in PostgreSQL and do not require input files.
+
+Alternatively, pass either or both paths as arguments to skip their prompts:
+
+```bash
+./run.sh --rooms /path/to/rooms.json --students /path/to/students.json --format xml
+```
+
+Paths may be absolute, relative to the directory you launch from, or start with `~`.
+Quote paths containing spaces. Invalid file arguments produce a CLI error.
 
 The loader maps the input JSON field `room` to `students.room_id`.
 On startup, `run.sh` also renames an existing `students.room` column to `room_id`,

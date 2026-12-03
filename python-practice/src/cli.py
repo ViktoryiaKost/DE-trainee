@@ -8,11 +8,37 @@ from src.loader import DataLoader
 from src.reports import ReportRepository
 
 
-def parse_args():
-    parser = argparse.ArgumentParser()
+def input_file(value: str) -> Path:
+    path = Path(value).expanduser()
+    if not value.strip() or not path.is_file():
+        raise argparse.ArgumentTypeError(f"File not found: {value}")
+    return path
 
-    parser.add_argument("--students", required=True, type=Path)
-    parser.add_argument("--rooms", required=True, type=Path)
+
+def prompt_for_file(label: str) -> Path:
+    while True:
+        value = input(f"{label} JSON file: ").strip()
+        try:
+            return input_file(value)
+        except argparse.ArgumentTypeError as error:
+            print(error)
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(
+        description="Load student data and export room reports."
+    )
+
+    parser.add_argument(
+        "--students",
+        type=input_file,
+        help="Students JSON file; prompted when loading data if omitted.",
+    )
+    parser.add_argument(
+        "--rooms",
+        type=input_file,
+        help="Rooms JSON file; prompted when loading data if omitted.",
+    )
     parser.add_argument(
         "--format",
         choices=("json", "xml"),
@@ -24,7 +50,6 @@ def parse_args():
 
 def main():
     args = parse_args()
-    exporter = JsonExporter()
     exporters = {
         "json": JsonExporter(),
         "xml": XmlExporter(),
@@ -73,12 +98,14 @@ def main():
 
             for action in actions:
                 try:
+                    if action == "1":
+                        rooms_path = args.rooms or prompt_for_file("Rooms")
+                        students_path = args.students or prompt_for_file("Students")
+
                     with connection.transaction():
                         if action == "1":
-                            rooms_count = loader.load_rooms(args.rooms)
-                            students_count = loader.load_students(
-                                args.students
-                            )
+                            rooms_count = loader.load_rooms(rooms_path)
+                            students_count = loader.load_students(students_path)
                         else:
                             result = report_methods[action]()
 
@@ -91,9 +118,12 @@ def main():
                         exporter.export(result, file_path)
                         print(f"Report saved: {file_path}")
 
+                except (EOFError, KeyboardInterrupt):
+                    print("\nGoodbye!")
+                    return
                 except (psycopg.Error, OSError, ValueError, KeyError) as error:
                     print(f"Action {action} failed: {error}")
-     
+
 
 if __name__ == "__main__":
     main()
